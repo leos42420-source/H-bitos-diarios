@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routine Alarm Hub</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .clock {
+            font-size: 3.5rem;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 1rem;
+        }
+
+        h2 { font-size: 1.2rem; margin-bottom: 10px; }
+
+        input, button {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        input[type="time"] { width: 60%; background: #334155; color: white; }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            background: #334155;
+            padding: 8px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="clock" id="liveClock">00:00:00</div>
+
+    <div class="section">
+        <h2>🔔 Definir Alarme de Rotina</h2>
+        <div style="display: flex; gap: 10px;">
+            <input type="time" id="alarmTime">
+            <button onclick="setAlarm()">Agendar</button>
+        </div>
+        <p id="alarmStatus" style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;"></p>
+    </div>
+
+    <div class="section">
+        <h2>📝 Primeira Ação do Dia</h2>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="todoInput" placeholder="Ex: Beber 500ml de água" style="flex: 1;">
+            <button onclick="addTodo()">+</button>
+        </div>
+        <div id="todoList"></div>
+    </div>
+
+    <button onclick="stopAlarm()" id="stopBtn" style="display:none; width: 100%; background: #ef4444; font-weight: bold;">PARAR ALARME</button>
+</div>
+
+<script>
+    let alarmTime = null;
+    let alarmTimeout = null;
+    const audio = new Audio('https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg');
+    audio.loop = true;
+
+    // Atualiza o relógio
+    setInterval(() => {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').innerText = `${h}:${m}:${s}`;
+
+        // Verifica Alarme
+        if (alarmTime === `${h}:${m}`) {
+            triggerAlarm();
+        }
+    }, 1000);
+
+    function setAlarm() {
+        alarmTime = document.getElementById('alarmTime').value;
+        if(alarmTime) {
+            document.getElementById('alarmStatus').innerText = `Alarme configurado para ${alarmTime}`;
+        }
+    }
+
+    function triggerAlarm() {
+        audio.play();
+        document.getElementById('stopBtn').style.display = 'block';
+    }
+
+    function stopAlarm() {
+        audio.pause();
+        audio.currentTime = 0;
+        alarmTime = null;
+        document.getElementById('stopBtn').style.display = 'none';
+        document.getElementById('alarmStatus').innerText = "Alarme finalizado. Bom dia!";
+    }
+
+    function addTodo() {
+        const input = document.getElementById('todoInput');
+        if (input.value === '') return;
+        
+        const div = document.createElement('div');
+        div.className = 'todo-item';
+        div.innerHTML = `<input type="checkbox"> <span>${input.value}</span>`;
+        document.getElementById('todoList').appendChild(div);
+        input.value = '';
+    }
+</script>
+
+</body>
+</html>
